@@ -1092,7 +1092,10 @@ inject:
     - <script src="/js/playlist.js?v=1"></script>
     - <script src="/js/custom.js?v=10"></script>
     - <link rel="preload" as="image" href="/img/banner.jpg">
-  bottom: 
+  bottom:
+    - <script src="/live2d/params.js?v=1"></script>
+    - <script src="/live2d/live2d-lite.js?v=1"></script>
+    - <script src="/js/live2d-widget.js?v=1"></script>
 
 
 
