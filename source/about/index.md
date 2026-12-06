@@ -69,6 +69,16 @@ aside: false
 <h2 class="plog-card-title"><i class="fas fa-clock"></i> 时间线</h2>
 <ul class="plog-timeline">
 <li>
+<div class="plog-timeline-time">2026 · 12</div>
+<div class="plog-timeline-title">看板娘加入互动</div>
+<p class="plog-timeline-desc">Live2D 风格吉祥物支持点击对话、摸头发爱心、拖拽与闲置碎碎念。</p>
+</li>
+<li>
+<div class="plog-timeline-time">2026 · 11</div>
+<div class="plog-timeline-title">写下博客开篇文章</div>
+<p class="plog-timeline-desc">发布《始于热爱，慢慢迭代》，记录搭建博客的过程和初心。</p>
+</li>
+<li>
 <div class="plog-timeline-time">2026 · 10</div>
 <div class="plog-timeline-title">个人博客上线</div>
 <p class="plog-timeline-desc">基于 Hexo + Butterfly 搭建个人博客，开始记录学习与生活。</p>

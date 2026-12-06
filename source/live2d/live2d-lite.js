@@ -141,6 +141,7 @@
     let mouse = { x: 0, y: 0 };
     let target = 0;              // 头部朝向目标
     let blink = { next: 1.2, t: -1 };
+    let pulse = { t: 9, kind: '' };   // 互动表情：t 为触发后经过的秒数
     let raf = 0, t0 = 0, last = 0;
 
     const texture = gl.createTexture();
@@ -166,7 +167,9 @@
       const aspect = imgW / imgH;
       const pivotX = P.eyeCx;
       const headAmp = P.ampHead * P.swayGain;
-      const theta = Math.sin(t * 0.75) * headAmp + target * headAmp * 1.4;
+      const nod = pulse.kind === 'blink' ? 0 :
+        Math.sin(pulse.t * 13) * P.ampHead * 1.15 * Math.exp(-pulse.t * 2.8);
+      const theta = Math.sin(t * 0.75) * headAmp + target * headAmp * 1.4 + nod;
       const cosT = Math.cos(theta), sinT = Math.sin(theta);
       const bobY = Math.sin(t * 1.65) * P.ampBreath * 0.55;
 
@@ -175,6 +178,12 @@
 
       // 毫秒级的“视线”
       const gaze = target * 0.9 + Math.sin(t * 0.31) * 0.18;
+
+      // 互动跳跃：整体做一次弹跳
+      let hop = 0;
+      if (pulse.kind === 'jump' && pulse.t < 0.62) {
+        hop = -Math.sin(Math.PI * (pulse.t / 0.62)) * 0.07;
+      }
 
       // 眨眼曲线
       let ba = 0;
@@ -228,7 +237,7 @@
 
           // 5. 鼠标视差
           x += mouse.x * 0.010 * (0.35 + 0.65 * wHead);
-          y += mouse.y * 0.007 + bobY;
+          y += mouse.y * 0.007 + bobY + hop;
 
           buf[i++] = x;
           buf[i++] = y;
@@ -247,6 +256,7 @@
       const t = (ts - t0) / 1000;
 
       // 眨眼调度
+      pulse.t += dt;
       if (blink.t < 0) {
         blink.next -= dt;
         if (blink.next <= 0) { blink.t = 0; blink.next = 2.4 + Math.random() * 3.2; }
@@ -332,6 +342,11 @@
         global.removeEventListener('mousemove', onMove);
         host.removeEventListener('mouseleave', onLeave);
         if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      },
+      // kind: 'nod' 点头 | 'blink' 眨眼 | 'jump' 跳一下
+      poke(kind) {
+        if (blink.t < 0) blink.t = 0;
+        pulse = { t: 0, kind: kind || 'nod' };
       },
       params: P
     };

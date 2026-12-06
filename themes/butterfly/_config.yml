@@ -200,7 +200,7 @@ toc:
   scroll_percent: true
 
 post_copyright:
-  enable: true
+  enable: false
   decode: false
   author_href:
   license: CC BY-NC-SA 4.0
@@ -1061,6 +1061,8 @@ inject:
      <style>
         #body-wrap{background:transparent !important;}
         #page{background:transparent !important;box-shadow:none !important;border:none !important;}
+        #post{background:rgba(30,41,59,0.5) !important;-webkit-backdrop-filter:blur(14px) !important;backdrop-filter:blur(14px) !important;border-radius:20px !important;border:1px solid rgba(255,255,255,0.1) !important;box-shadow:0 10px 34px rgba(0,0,0,0.24) !important;}
+        [data-theme="light"] #post{background:rgba(255,255,255,0.55) !important;border:1px solid rgba(255,255,255,0.7) !important;box-shadow:0 10px 30px rgba(30,41,59,0.12) !important;}
         body{background:transparent !important;}
         #footer{display:none !important;}
         #page-header{height:0px !important;overflow:visible !important;background:transparent !important;transform:none !important;}
@@ -1088,14 +1090,14 @@ inject:
         [data-theme="dark"] .aside-list .aside-list-item .content .name{color:#ffffff !important;}[data-theme="dark"] .aside-list .aside-list-item .content time{color:#8892a0 !important;}
         #aside-content .card-widget:hover,.recent-post-item:hover{transform:translateY(-4px) !important;}
       </style>
-    - <link rel="stylesheet" href="/css/custom.css?v=9">
+    - <link rel="stylesheet" href="/css/custom.css?v=18">
     - <script src="/js/playlist.js?v=1"></script>
-    - <script src="/js/custom.js?v=10"></script>
+    - <script src="/js/custom.js?v=18"></script>
     - <link rel="preload" as="image" href="/img/banner.jpg">
   bottom:
     - <script src="/live2d/params.js?v=1"></script>
-    - <script src="/live2d/live2d-lite.js?v=1"></script>
-    - <script src="/js/live2d-widget.js?v=2"></script>
+    - <script src="/live2d/live2d-lite.js?v=2"></script>
+    - <script src="/js/live2d-widget.js?v=3"></script>
 
 
 

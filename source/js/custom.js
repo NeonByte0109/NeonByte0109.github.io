@@ -458,9 +458,11 @@ window.PlogPlayer = function (opts) {
     return lines;
   }
   var lyricLines = [];
-  function load() {
+  var NCM_API = 'http://127.0.0.1:3001';
+  var streamFails = 0;
+
+  function renderSong() {
     var s = songs[idx];
-    audio.src = s.url;
     discImg.src = s.cover;
     title.textContent = s.name;
     artist.textContent = s.artist;
@@ -469,9 +471,53 @@ window.PlogPlayer = function (opts) {
     curT.textContent = '0:00';
     durT.textContent = '0:00';
   }
+  function skipTo(dir) {
+    // 跳转到下一首可播放的歌曲（有本地 url 或网易云 id）
+    var n = songs.length;
+    for (var k = 0; k < n; k++) {
+      idx = (idx + dir + n) % n;
+      if (songs[idx].url || songs[idx].ncmId) return;
+    }
+  }
+  function load(after) {
+    var s = songs[idx];
+    renderSong();
+    if (s.url) {
+      streamFails = 0;
+      audio.src = s.url;
+      if (after) after();
+      return;
+    }
+    if (s.ncmId) {
+      fetch(NCM_API + '/stream?id=' + s.ncmId)
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var u = j && j.url;
+          if (u) {
+            streamFails = 0;
+            audio.src = u;
+            if (after) after();
+          } else {
+            streamFails++;
+            if (streamFails >= songs.length) { setPlaying(false); title.textContent = '播放失败（网易云服务未启动？）'; return; }
+            skipTo(1); load(after);
+          }
+        })
+        .catch(function () {
+          streamFails++;
+          if (streamFails >= songs.length) { setPlaying(false); title.textContent = '播放失败（网易云服务未启动？）'; return; }
+          skipTo(1); load(after);
+        });
+      return;
+    }
+    streamFails++;
+    if (streamFails >= songs.length) { setPlaying(false); return; }
+    skipTo(1); load(after);
+  }
   function setPlaying(p) {
     root.classList.toggle('playing', p);
     playBtn.querySelector('i').className = 'fas ' + (p ? 'fa-pause' : 'fa-play');
+    if (window.PlogMusicState) window.PlogMusicState.playing = p;
     if (p) {
       audio.play().catch(function () { setPlaying(false); });
     } else {
@@ -484,21 +530,18 @@ window.PlogPlayer = function (opts) {
     } else if (audio.src) {
       setPlaying(true);
     } else {
-      load();
-      setPlaying(true);
+      load(function () { setPlaying(true); });
     }
   }
   playBtn.addEventListener('click', playPause);
   disc.addEventListener('click', playPause);
   prevBtn.addEventListener('click', function () {
-    idx = (idx - 1 + songs.length) % songs.length;
-    load();
-    if (root.classList.contains('playing')) setPlaying(true);
+    skipTo(-1);
+    load(function () { if (root.classList.contains('playing')) setPlaying(true); });
   });
   nextBtn.addEventListener('click', function () {
-    idx = (idx + 1) % songs.length;
-    load();
-    if (root.classList.contains('playing')) setPlaying(true);
+    skipTo(1);
+    load(function () { if (root.classList.contains('playing')) setPlaying(true); });
   });
   audio.addEventListener('timeupdate', function () {
     var d = audio.duration || 1;
@@ -521,6 +564,11 @@ window.PlogPlayer = function (opts) {
       lyricLines.forEach(function (l, i) {
         l.classList.toggle('active', i === li);
       });
+      if (window.PlogMusicState && li >= 0 && lyricLines[li]) {
+        window.PlogMusicState.lyric = lyricLines[li].textContent;
+      } else if (window.PlogMusicState) {
+        window.PlogMusicState.lyric = '';
+      }
       // 正在唱的歌词保持垂直居中；开头几句无法居中时停留在顶部（scrollTop 钳制为 0）
       if (li < 0) {
         // 还没有唱到第一句（开头/前奏）：面板回到顶部
@@ -537,11 +585,13 @@ window.PlogPlayer = function (opts) {
     durT.textContent = fmt(audio.duration);
   });
   audio.addEventListener('ended', function () {
-    idx = (idx + 1) % songs.length;
-    load();
-    setPlaying(true);
+    skipTo(1);
+    load(function () { setPlaying(true); });
   });
-  audio.addEventListener('error', function () { setPlaying(false); });
+  audio.addEventListener('error', function () {
+    skipTo(1);
+    load(function () { if (root.classList.contains('playing')) setPlaying(true); });
+  });
   progress.addEventListener('click', function (e) {
     if (!isFinite(audio.duration) || audio.duration <= 0) return;
     var r = progress.getBoundingClientRect();
