@@ -75,10 +75,3 @@ aside: false
 </div>
 {% plog_search_data %}
 </div>
-
-<script>
-(function () {
-  if (!window.PlogPlayer) return;
-  new PlogPlayer({ el: '#home-player', mode: 'mini', songs: window.PlogSongs });
-})();
-</script>

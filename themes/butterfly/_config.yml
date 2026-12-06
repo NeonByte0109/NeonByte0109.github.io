@@ -988,10 +988,13 @@ note:
 
 # https://github.com/MoOx/pjax
 pjax:
-  enable: false
+  enable: true
   # Exclude the specified pages from pjax, such as '/music/'
   exclude:
-    # - /xxxxxx/
+    - /welcome
+    - /welcome/
+    - /
+    - /index.html
 
 # Snackbar - Toast Notification
 # https://github.com/polonel/SnackBar
@@ -1092,7 +1095,7 @@ inject:
       </style>
     - <link rel="stylesheet" href="/css/custom.css?v=18">
     - <script src="/js/playlist.js?v=1"></script>
-    - <script src="/js/custom.js?v=18"></script>
+    - <script src="/js/custom.js?v=19"></script>
     - <link rel="preload" as="image" href="/img/banner.jpg">
   bottom:
     - <script src="/live2d/params.js?v=1"></script>
@@ -1136,6 +1139,8 @@ CDN:
   custom_format:
 
   option:
+    # pjax 本地托管（jsdelivr 在部分网络下不可达）
+    pjax: /js/pjax.min.js
     # abcjs_basic_js:
     # activate_power_mode:
     # algolia_js:

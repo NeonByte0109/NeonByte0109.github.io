@@ -18,10 +18,3 @@ aside: false
 <div id="music-player"></div>
 </div>
 </div>
-
-<script>
-(function () {
-  if (!window.PlogPlayer) return;
-  new PlogPlayer({ el: '#music-player', mode: 'full', songs: window.PlogSongs });
-})();
-</script>

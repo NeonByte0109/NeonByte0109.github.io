@@ -29,34 +29,3 @@ aside: false
 <img id="plog-lightbox-img" src="" alt="说说配图">
 <div class="plog-lightbox-caption" id="plog-lightbox-cap"></div>
 </div>
-
-<script>
-(function () {
-  var lb = document.getElementById('plog-lightbox');
-  var img = document.getElementById('plog-lightbox-img');
-  var cap = document.getElementById('plog-lightbox-cap');
-  function open(note) {
-    var src = note.getAttribute('data-src');
-    if (!src) return;
-    img.src = src;
-    cap.textContent = note.getAttribute('data-cap') || '';
-    lb.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-  function close() {
-    lb.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest('.plog-note-img img');
-    if (t) open(t);
-  });
-  document.getElementById('plog-lightbox-close').addEventListener('click', close);
-  lb.addEventListener('click', function (e) {
-    if (e.target === lb) close();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') close();
-  });
-})();
-</script>
