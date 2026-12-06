@@ -142,6 +142,7 @@
     let target = 0;              // 头部朝向目标
     let blink = { next: 1.2, t: -1 };
     let pulse = { t: 9, kind: '' };   // 互动表情：t 为触发后经过的秒数
+    let sleeping = false;             // 打盹：闭眼 + 呼吸放缓 + 头部摆幅变小
     let raf = 0, t0 = 0, last = 0;
 
     const texture = gl.createTexture();
@@ -166,15 +167,15 @@
     function deform(t, buf) {
       const aspect = imgW / imgH;
       const pivotX = P.eyeCx;
-      const headAmp = P.ampHead * P.swayGain;
+      const headAmp = P.ampHead * P.swayGain * (sleeping ? 0.35 : 1);
       const nod = pulse.kind === 'blink' ? 0 :
         Math.sin(pulse.t * 13) * P.ampHead * 1.15 * Math.exp(-pulse.t * 2.8);
       const theta = Math.sin(t * 0.75) * headAmp + target * headAmp * 1.4 + nod;
       const cosT = Math.cos(theta), sinT = Math.sin(theta);
       const bobY = Math.sin(t * 1.65) * P.ampBreath * 0.55;
 
-      // 呼吸相位
-      const br = Math.sin(t * 1.75);
+      // 呼吸相位（打盹时明显放慢）
+      const br = Math.sin(t * (sleeping ? 0.8 : 1.75));
 
       // 毫秒级的“视线”
       const gaze = target * 0.9 + Math.sin(t * 0.31) * 0.18;
@@ -185,9 +186,11 @@
         hop = -Math.sin(Math.PI * (pulse.t / 0.62)) * 0.07;
       }
 
-      // 眨眼曲线
+      // 眨眼曲线（打盹时保持闭眼，只留极轻微的颤动）
       let ba = 0;
-      if (blink.t >= 0) {
+      if (sleeping) {
+        ba = 0.95 + 0.03 * Math.sin(t * 0.9);
+      } else if (blink.t >= 0) {
         const p = clamp01(blink.t / 0.16);
         ba = Math.sin(Math.PI * p);
       }
@@ -347,6 +350,11 @@
       poke(kind) {
         if (blink.t < 0) blink.t = 0;
         pulse = { t: 0, kind: kind || 'nod' };
+      },
+      // 打盹开关：true 闭眼并放缓呼吸
+      sleep(on) {
+        sleeping = !!on;
+        if (sleeping) blink.t = -1;
       },
       params: P
     };
